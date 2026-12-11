@@ -134,7 +134,7 @@ void AnimatronicCell::OnTouchended(){
     OnTouchDown = false;
     SpeedUpLevelsDown = false;
     SpeedUpLevelsUp = false;
-    startingButtonSpeedup = 0.25f;
+    startingButtonSpeedup = 0.4f;
     touchDouble = false;
 }
 
@@ -214,7 +214,7 @@ void AnimatronicCell::update(float deltaTime){
     if (getTouchOn(buttonUpspr)){
         if (!OnTouchDown){
             OnTouchDown = true;
-            startingButtonSpeedup = 0.25f;
+            startingButtonSpeedup = 0.4f;
             UpButton();
             SpeedUpLevelsUp = true;
         }
@@ -225,7 +225,7 @@ void AnimatronicCell::update(float deltaTime){
     if (getTouchOn(buttonDownspr)){
         if (!OnTouchDown){
             OnTouchDown = true;
-            startingButtonSpeedup = 0.25f;
+            startingButtonSpeedup = 0.4f;
             DownButton();
             SpeedUpLevelsDown = true;
         }
@@ -245,7 +245,7 @@ void AnimatronicCell::update(float deltaTime){
         }
         else {
             UpButton();
-            buttonHoldTimeDelay = 0.025f;
+            buttonHoldTimeDelay = 0.09f;
         }
     }
     
@@ -264,15 +264,15 @@ void AnimatronicCell::update(float deltaTime){
         }
         else {
             DownButton();
-            buttonHoldTimeDelay = 0.025f;
+            buttonHoldTimeDelay = 0.09f;
         }
     }
 
-    if (getTouchOnDouble(buttonUpspr)){
+    if (false && getTouchOnDouble(buttonUpspr)){
         AILevel = 20;
         this->addChild(AudioSource::createEffect("blip.mp3"_spr, AudioSource::VolumeChannel::Custom, 1.5f, Mod::get()->getSavedValue<float>("Game_Volume", 0.5f)));
     }
-    if (getTouchOnDouble(buttonDownspr)){
+    if (false && getTouchOnDouble(buttonDownspr)){
         AILevel = 0;
         this->addChild(AudioSource::createEffect("blip.mp3"_spr, AudioSource::VolumeChannel::Custom, 1.5f, Mod::get()->getSavedValue<float>("Game_Volume", 0.5f)));
     }

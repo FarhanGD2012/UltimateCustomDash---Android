@@ -1,6 +1,7 @@
 #pragma once
 #include <include.h>
 struct MenuSideBar { bool UsingcharInfo = true; int OverallPoints = 0; };
+struct Btn { CCRect r; int id; };
 class customNightLayer : public CCLayer {
 public:
     bool clicking = false, release = false;
@@ -8,8 +9,15 @@ public:
     MenuSideBar* _MenuSideBar = nullptr;
     void *_creditsLayer = nullptr, *_settingsLayer = nullptr, *_officeLayer = nullptr, *_PowerUpsLayer = nullptr, *_challenges = nullptr;
     class AnimatronicCellContainer* cells = nullptr;
-    CCNode* bar = nullptr; CCLabelBMFont* points = nullptr; CCLabelTTF* toast = nullptr; float toastTime = 0;
-    CCSprite* items[11] = {};
+    CCNode *bg = nullptr, *overlay = nullptr;
+    CCLabelBMFont* points = nullptr;
+    CCLabelTTF *setLabel = nullptr, *addLabel = nullptr, *toast = nullptr;
+    std::vector<Btn> mainBtns, overBtns;
+    int setIndex = 0, addIndex = 0;
+    float toastTime = 0;
+    void button(CCNode* parent, std::vector<Btn>& list, int id, float x, float y, float w, float h, ccColor4B color, const char* text, float size, CCLabelTTF** out = nullptr);
+    void openPage(int page);
+    void press(int id);
     bool init() override;
     void update(float dt) override;
     bool ccTouchBegan(CCTouch* t, CCEvent*) override;

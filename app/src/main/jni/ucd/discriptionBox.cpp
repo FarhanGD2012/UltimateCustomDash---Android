@@ -29,7 +29,7 @@ bool discriptionBox::init(std::string _name, std::string _discription) {
 
     std::string textFull = _name + ": " + _discription;
 
-    CCLabelTTF* text = CCTextFieldTTF::create(textFull.c_str(), "chatFont.fnt", 15, {225,225}, CCTextAlignment::kCCTextAlignmentLeft);
+    CCLabelTTF* text = CCTextFieldTTF::create(textFull.c_str(), "chatFont.fnt", 12, {225,225}, CCTextAlignment::kCCTextAlignmentLeft);
 
     text->setPosition({0,-7.5f});
     text->setScale(0.21f);
