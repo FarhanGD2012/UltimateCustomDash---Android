@@ -12,6 +12,7 @@ jobs:
       - run: find cocos -name "*.jar" -path "*gradle/wrapper*" -delete
       - run: find cocos -name "*.jar" -path "*gradle/wrapper*" -delete
       - run: sed -i "/cocos_libxml2_static/d" cocos/cocos2dx/Android.mk
+      - run: sed -i "/cocos_libxml2_static/d" cocos/cocos2dx/Android.mk
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
