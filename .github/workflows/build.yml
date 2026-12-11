@@ -12,7 +12,7 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.7' }
-      - run: gradle assembleDebug
+      - run: gradle assembleDebug > log.txt 2>&1 || (grep -m 40 -E "error:|Android NDK|[*]{3}|No rule" log.txt; exit 1)
       - uses: actions/upload-artifact@v4
         with:
           name: UCD-tahap1-APK
