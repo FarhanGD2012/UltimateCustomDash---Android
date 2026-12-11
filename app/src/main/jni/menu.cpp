@@ -6,7 +6,7 @@ using CocosDenshion::SimpleAudioEngine;
 static const int SETS[] = {5, 10, 15, 20, 1}, ADDS[] = {1, 5};
 static const ccColor4B BLUE = {10, 40, 90, 255}, GRAY = {45, 45, 45, 255}, GREEN = {60, 130, 20, 255};
 static const char* KEYS[] = {"sound", "background", "unlimitedPower", "fastNights", "unlimitedCoins"};
-static const char* NAMES[] = {"Suara", "Latar bergerak", "Daya tanpa batas*", "Malam cepat*", "Koin tanpa batas*"};
+static const char* NAMES[] = {"Sound", "Moving Background", "Unlimited Power", "Fast Nights", "Unlimited Coins"};
 static bool option(int i) { return CCUserDefault::sharedUserDefault()->getBoolForKey(KEYS[i], i < 2); }
 
 static CCSprite* animated(const char* base, int count, float delay) {
@@ -57,9 +57,10 @@ bool customNightLayer::init() {
     cells = AnimatronicCellContainer::create(std::vector<AnimatronicCell*>{
 #include "cells.inc"
     }, 50, 10, 2);
-    float s = MIN(1.52f, (px - 6) / 400.f);
-    cells->setPosition(ccp((px - 400 * s) / 2 + 20 * s, 160 + 80 * s));
-    cells->setScale(s);
+    float sx = MIN(1.45f, (px - 6) / 400.f), sy = 1.2f;   // 5 baris pas di tinggi layar
+    cells->setPosition(ccp((px - 400 * sx) / 2 + 20 * sx, 160 + 104 * sy));
+    cells->setScaleX(sx);
+    cells->setScaleY(sy);
     cells->dad = this;
     addChild(cells, 1);
 
@@ -67,8 +68,8 @@ bool customNightLayer::init() {
     button(this, mainBtns, 1, px + 71, 291, 38, 27, GRAY, "5", 14, &setLabel);
     button(this, mainBtns, 2, px, 262, 70, 27, GRAY, "ADD", 14);
     button(this, mainBtns, 3, px + 71, 262, 38, 27, GRAY, "1", 14, &addLabel);
-    button(this, mainBtns, 4, px, 231, 109, 28, BLUE, "SEMUA 0", 13);
-    button(this, mainBtns, 5, px, 200, 109, 28, BLUE, "ACAK", 13);
+    button(this, mainBtns, 4, px, 231, 109, 28, BLUE, "ALL 0", 13);
+    button(this, mainBtns, 5, px, 200, 109, 28, BLUE, "RANDOM", 13);
     label(this, "Point Value:", px + 70, 185, 11);
     points = CCLabelBMFont::create("0", UCD "clickteamBig.fnt");
     points->setPosition(ccp(px + 70, 163));
@@ -77,7 +78,7 @@ bool customNightLayer::init() {
     label(this, "0", px + 70, 118, 20);
     button(this, mainBtns, 6, px, 62, 109, 44, GREEN, "GO!", 22);
     button(this, mainBtns, 7, px, 32, 109, 28, BLUE, "OPTIONS", 13);
-    button(this, mainBtns, 8, px, 2, 109, 28, BLUE, "BANTUAN", 13);
+    button(this, mainBtns, 8, px, 2, 109, 28, BLUE, "HELP", 13);
 
     toast = label(this, "", px / 2, 160, 18);
     toast->setZOrder(90);
@@ -91,25 +92,87 @@ void customNightLayer::openPage(int page) {
     overlay = nullptr;
     _settingsLayer = nullptr;
     overBtns.clear();
+    select(nullptr);
     if (!page) return;
     CCSize win = CCDirector::sharedDirector()->getWinSize();
-    overlay = CCLayerColor::create(ccc4(0, 0, 0, 245), win.width, win.height);
+    float mid = win.width / 2;
+    overlay = CCLayerColor::create(ccc4(0, 0, 0, 248), win.width, win.height);
     addChild(overlay, 100);
     _settingsLayer = overlay;
-    if (page == 1) {
-        for (int i = 0; i < 5; i++) {
-            float x = win.width / 2 + (i < 2 ? -190 : 40), y = i < 2 ? 220 - i * 70 : 255 - (i - 2) * 70;
-            label(overlay, NAMES[i], x + 75, y + 40, 15);
-            button(overlay, overBtns, 10 + i, x, y, 150, 30, GRAY, option(i) ? "ON" : "OFF", 15);
+    if (page == 1) {            // OPTIONS
+        for (int i = 0; i < 2; i++) {
+            float x = mid - 200 + i * 220;
+            label(overlay, NAMES[i], x + 90, 232, 18);
+            button(overlay, overBtns, 10 + i, x, 175, 180, 42, GRAY, option(i) ? "ON" : "OFF", 18);
         }
-        label(overlay, "* Cheat: pilihan disimpan, baru berpengaruh setelah gameplay ada", win.width / 2, 55, 11);
-    } else {
-        const char* lines[] = {"Ketuk karakter untuk melihat info dan tombol panah.", "Ketuk panah: AI naik atau turun satu.",
-            "Tahan panah: AI berubah terus.", "SET: isi semua karakter dengan angka di sebelahnya.", "ADD: tambah semua karakter.",
-            "Gameplay (GO) belum tersedia."};
-        for (int i = 0; i < 6; i++) label(overlay, lines[i], win.width / 2, 260 - i * 32, 15);
+        button(overlay, overBtns, 8, win.width - 130, 102, 120, 36, BLUE, "CONTROLS", 15);
+        button(overlay, overBtns, 20, win.width - 130, 64, 120, 36, BLUE, "CHEATS", 15);
+    } else if (page == 3) {     // CHEATS
+        label(overlay, "CHEATS", mid, 285, 22);
+        label(overlay, "Unlimited Power: never run out of electricity.\nFast Nights: time passes 2x faster.\nUnlimited Coins: never run out of coins.", mid, 225, 15);
+        for (int i = 2; i < 5; i++) {
+            float x = mid - 235 + (i - 2) * 165;
+            label(overlay, NAMES[i], x + 70, 150, 15);
+            button(overlay, overBtns, 10 + i, x, 96, 140, 38, GRAY, option(i) ? "ON" : "OFF", 17);
+        }
+        label(overlay, "Saved now, takes effect once gameplay is added.", mid, 60, 11);
+    } else {                    // CONTROLS
+        CCSprite* office = CCSprite::create("office.png");
+        office->setScaleX(440 / office->getContentSize().width);
+        office->setScaleY(220 / office->getContentSize().height);
+        office->setPosition(ccp(mid, 175));
+        office->setOpacity(110);
+        overlay->addChild(office);
+        const char* t[] = {"Pan Left (hold)", "Pan Right (hold)", "Doors", "Desk Fan", "Vents", "Mask", "Flashlight", "Monitor", "Quit (hold)", "Devices"};
+        const float pos[][2] = {{-130, 298}, {130, 298}, {-175, 220}, {-175, 175}, {-175, 130}, {-130, 78}, {0, 78}, {130, 78}, {175, 260}, {175, 175}};
+        for (int i = 0; i < 10; i++) label(overlay, t[i], mid + pos[i][0], pos[i][1], 15);
+        label(overlay, "Planned layout: gameplay is not available yet.", mid, 48, 11);
+        label(overlay, "Tap a character for info. Tap or hold the arrows to change AI.", mid, 22, 11);
     }
-    button(overlay, overBtns, 9, win.width - 120, 8, 110, 32, BLUE, "BACK", 15);
+    button(overlay, overBtns, 9, win.width - 130, 8, 120, 36, BLUE, "BACK", 16);
+}
+void customNightLayer::select(AnimatronicCell* cell) {
+    if (picked) {
+        picked->CellOutlineSelected->setVisible(false);
+        picked->CellOutline->setVisible(true);
+    }
+    if (popup) popup->removeFromParent();
+    popup = nullptr;
+    picked = cell;
+    holdDir = 0;
+    if (!cell) return;
+    cell->CellOutlineSelected->setVisible(true);
+    cell->CellOutline->setVisible(false);
+    CCSize win = CCDirector::sharedDirector()->getWinSize();
+    CCPoint c = cell->convertToWorldSpace(CCPointZero);
+    popup = CCNode::create();
+    addChild(popup, 50);
+    std::string text = cell->Name + ": " + cell->Discription;
+    float w = 230, h = 165, size = text.size() > 240 ? 12.f : 15.f;
+    float x = c.x + 32 + w < win.width ? c.x + 32 : c.x - 32 - w;
+    float y = MAX(3.f, MIN(c.y + 31 - h, 317 - h));
+    boxRect = CCRectMake(x, y, w, h);
+    CCLayerColor* edge = CCLayerColor::create(ccc4(235, 240, 245, 255), w, h);
+    edge->setPosition(ccp(x, y));
+    popup->addChild(edge);
+    CCLayerColor* fill = CCLayerColor::create(ccc4(8, 20, 60, 255), w - 4, h - 4);
+    fill->setPosition(ccp(x + 2, y + 2));
+    popup->addChild(fill);
+    CCLabelTTF* info = CCLabelTTF::create(text.c_str(), "sans-serif", size, CCSizeMake(w - 14, h - 12), kCCTextAlignmentLeft, kCCVerticalTextAlignmentTop);
+    info->setPosition(ccp(x + w / 2, y + h / 2));
+    popup->addChild(info, 2);
+    float up = c.y > 100 ? c.y - 66 : c.y + 68;
+    std::vector<Btn> unused;
+    button(popup, unused, 0, c.x - 29, up, 58, 33, GRAY, "\u25B2", 24);
+    button(popup, unused, 0, c.x - 29, up - 34, 58, 33, GRAY, "\u25BC", 24);
+    upRect = CCRectMake(c.x - 29, up, 58, 33);
+    downRect = CCRectMake(c.x - 29, up - 34, 58, 33);
+}
+void customNightLayer::change(int by) {
+    if (!picked) return;
+    int v = MAX(0, MIN(20, picked->AILevel + by));
+    if (v != picked->AILevel) SimpleAudioEngine::sharedEngine()->playEffect(UCD "blip.mp3");
+    picked->AILevel = v;
 }
 void customNightLayer::press(int id) {
     SimpleAudioEngine::sharedEngine()->playEffect(UCD "blip.mp3");
@@ -119,17 +182,18 @@ void customNightLayer::press(int id) {
     if (id == 3) { addIndex = (addIndex + 1) % 2; addLabel->setString(CCString::createWithFormat("%d", ADDS[addIndex])->getCString()); }
     if (id == 4) cells->SetAll(0);
     if (id == 5) cells->SetAll(-1);
-    if (id == 6) { toast->setString("Gameplay belum diport"); toastTime = 2; }
+    if (id == 6) { toast->setString("Gameplay is not available yet"); toastTime = 2; }
     if (id == 7) openPage(1);
     if (id == 8) openPage(2);
+    if (id == 20) openPage(3);
     if (id == 9) openPage(0);
-    if (id >= 10) {
+    if (id >= 10 && id < 15) {
         int i = id - 10;
         CCUserDefault::sharedUserDefault()->setBoolForKey(KEYS[i], !option(i));
         CCUserDefault::sharedUserDefault()->flush();
         SimpleAudioEngine::sharedEngine()->setEffectsVolume(option(0) ? 1.f : 0.f);
         bg->setVisible(option(1));
-        openPage(1);
+        openPage(i < 2 ? 1 : 3);
     }
 }
 void customNightLayer::registerWithTouchDispatcher() {
@@ -138,19 +202,41 @@ void customNightLayer::registerWithTouchDispatcher() {
 bool customNightLayer::ccTouchBegan(CCTouch* t, CCEvent*) {
     CCPoint p = t->getLocation();
     ucd::pointerPos() = p;
+    if (popup && !overlay) {
+        int dir = upRect.containsPoint(p) ? 1 : downRect.containsPoint(p) ? -1 : 0;
+        if (dir) {
+            change(dir);
+            holdDir = dir;
+            holdTime = 0.4f;
+            return true;
+        }
+        if (boxRect.containsPoint(p)) return true;
+    }
     for (const Btn& b : overlay ? overBtns : mainBtns) {
         if (!b.r.containsPoint(p)) continue;
+        if (!overlay) select(nullptr);
         press(b.id);
         return true;
     }
-    if (!overlay) { clicking = true; release = false; }
+    if (overlay) return true;
+    CCObject* o = nullptr;
+    CCARRAY_FOREACH(cells->getChildren(), o) {
+        AnimatronicCell* cell = dynamic_cast<AnimatronicCell*>(o);
+        if (cell && cell->AnimatronicSprite->boundingBox().containsPoint(cell->convertToNodeSpace(p))) {
+            select(cell);
+            return true;
+        }
+    }
+    select(nullptr);
     return true;
 }
-void customNightLayer::ccTouchMoved(CCTouch* t, CCEvent*) { ucd::pointerPos() = t->getLocation(); }
-void customNightLayer::ccTouchEnded(CCTouch*, CCEvent*) { release = true; }
-void customNightLayer::ccTouchCancelled(CCTouch*, CCEvent*) { release = true; }
+void customNightLayer::ccTouchMoved(CCTouch* t, CCEvent*) {
+    if (holdDir && !(holdDir > 0 ? upRect : downRect).containsPoint(t->getLocation())) holdDir = 0;
+}
+void customNightLayer::ccTouchEnded(CCTouch*, CCEvent*) { holdDir = 0; }
+void customNightLayer::ccTouchCancelled(CCTouch*, CCEvent*) { holdDir = 0; }
 void customNightLayer::update(float dt) {
-    if (release) { clicking = false; release = false; }
+    if (holdDir && (holdTime -= dt) <= 0) { change(holdDir); holdTime = 0.08f; }
     if (toastTime > 0 && (toastTime -= dt) <= 0) toast->setString("");
     points->setString(CCString::createWithFormat("%d", _MenuSideBar->OverallPoints)->getCString());
 }

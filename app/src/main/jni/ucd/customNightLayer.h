@@ -14,7 +14,13 @@ public:
     CCLabelTTF *setLabel = nullptr, *addLabel = nullptr, *toast = nullptr;
     std::vector<Btn> mainBtns, overBtns;
     int setIndex = 0, addIndex = 0;
-    float toastTime = 0;
+    float toastTime = 0, holdTime = 0;
+    int holdDir = 0;
+    class AnimatronicCell* picked = nullptr;
+    CCNode* popup = nullptr;
+    CCRect upRect, downRect, boxRect;
+    void select(class AnimatronicCell* cell);
+    void change(int by);
     void button(CCNode* parent, std::vector<Btn>& list, int id, float x, float y, float w, float h, ccColor4B color, const char* text, float size, CCLabelTTF** out = nullptr);
     void openPage(int page);
     void press(int id);
