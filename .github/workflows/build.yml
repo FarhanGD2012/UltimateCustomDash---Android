@@ -9,6 +9,7 @@ jobs:
       - run: sed -i "s/FloatMath.ceil/Math.ceil/g" cocos/cocos2dx/platform/android/java/src/org/cocos2dx/lib/Cocos2dxBitmap.java
       - run: sed -i "s/FloatMath.ceil/Math.ceil/g" cocos/cocos2dx/platform/android/java/src/org/cocos2dx/lib/Cocos2dxBitmap.java
       - run: find cocos \( -iname "*jpeg*" -o -path "*third_party*" -name "*.mk" \) | head -40; ls cocos/cocos2dx/platform/third_party cocos/cocos2dx/platform/third_party/android || true
+      - run: find cocos -name "*.jar" -path "*gradle/wrapper*" -delete
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
