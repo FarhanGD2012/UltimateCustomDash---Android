@@ -2,9 +2,10 @@ name: Build APK
 on: [push, workflow_dispatch]
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
+      - run: git clone --depth 1 --branch cocos2d-x-2.2.6 https://github.com/cocos2d/cocos2d-x.git cocos
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
@@ -12,5 +13,5 @@ jobs:
       - run: gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: UltimateCustomDash-APK
+          name: UCD-tahap1-APK
           path: app/build/outputs/apk/debug/app-debug.apk
