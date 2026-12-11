@@ -1,5 +1,6 @@
 #include <AnimatronicCellContainer.h>
 #include "customNightLayer.h"
+void startNight(customNightLayer* menu);
 #define UCD "abb2k.ultimatecustomdash/"
 using CocosDenshion::SimpleAudioEngine;
 
@@ -149,7 +150,7 @@ void customNightLayer::select(AnimatronicCell* cell) {
     addChild(popup, 50);
     std::string text = cell->Name + ": " + cell->Discription;
     float w = 230, h = 165, size = text.size() > 240 ? 12.f : 15.f;
-    float x = c.x + 32 + w < win.width ? c.x + 32 : c.x - 32 - w;
+    float x = c.x - 32 - w >= 2 ? c.x - 32 - w : c.x + 32;   // info di kiri, panah di kanan
     float y = MAX(3.f, MIN(c.y + 31 - h, 317 - h));
     boxRect = CCRectMake(x, y, w, h);
     CCLayerColor* edge = CCLayerColor::create(ccc4(235, 240, 245, 255), w, h);
@@ -163,8 +164,11 @@ void customNightLayer::select(AnimatronicCell* cell) {
     popup->addChild(info, 2);
     float up = c.y > 100 ? c.y - 66 : c.y + 68;
     std::vector<Btn> unused;
-    button(popup, unused, 0, c.x - 29, up, 58, 33, GRAY, "\u25B2", 24);
-    button(popup, unused, 0, c.x - 29, up - 34, 58, 33, GRAY, "\u25BC", 24);
+    CCLabelTTF *a1, *a2;
+    button(popup, unused, 0, c.x - 29, up, 58, 33, GRAY, "\u25B2", 24, &a1);
+    button(popup, unused, 0, c.x - 29, up - 34, 58, 33, GRAY, "\u25BC", 24, &a2);
+    a1->setColor(ccc3(30, 110, 255));
+    a2->setColor(ccc3(30, 110, 255));
     upRect = CCRectMake(c.x - 29, up, 58, 33);
     downRect = CCRectMake(c.x - 29, up - 34, 58, 33);
 }
@@ -182,7 +186,7 @@ void customNightLayer::press(int id) {
     if (id == 3) { addIndex = (addIndex + 1) % 2; addLabel->setString(CCString::createWithFormat("%d", ADDS[addIndex])->getCString()); }
     if (id == 4) cells->SetAll(0);
     if (id == 5) cells->SetAll(-1);
-    if (id == 6) { toast->setString("Gameplay is not available yet"); toastTime = 2; }
+    if (id == 6) { startNight(this); }
     if (id == 7) openPage(1);
     if (id == 8) openPage(2);
     if (id == 20) openPage(3);
