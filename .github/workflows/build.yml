@@ -5,7 +5,7 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
-      - run: git clone --depth 1 https://github.com/flyqie/cocos2d-x-v2-as.git cocos
+      - run: git clone --depth 1 -b "$(git ls-remote --heads https://github.com/flyqie/cocos2d-x-v2-as.git | grep -i arm64 | head -1 | cut -d/ -f3-)" https://github.com/flyqie/cocos2d-x-v2-as.git cocos
       - run: sed -i "s/FloatMath.ceil/Math.ceil/g" cocos/cocos2dx/platform/android/java/src/org/cocos2dx/lib/Cocos2dxBitmap.java
       - run: sed -i "s/FloatMath.ceil/Math.ceil/g" cocos/cocos2dx/platform/android/java/src/org/cocos2dx/lib/Cocos2dxBitmap.java
       - run: find cocos \( -iname "*jpeg*" -o -path "*third_party*" -name "*.mk" \) | head -40; ls cocos/cocos2dx/platform/third_party cocos/cocos2dx/platform/third_party/android || true
@@ -21,5 +21,5 @@ jobs:
       - run: gradle assembleDebug > log.txt 2>&1 || (grep -m 40 -E "error:|Android NDK|[*]{3}|No rule" log.txt; grep -r --include=Android.mk cocos_libxml2_static cocos; exit 1)
       - uses: actions/upload-artifact@v4
         with:
-          name: UCD-tahap1-APK
+          name: UCD-APK
           path: app/build/outputs/apk/debug/app-debug.apk

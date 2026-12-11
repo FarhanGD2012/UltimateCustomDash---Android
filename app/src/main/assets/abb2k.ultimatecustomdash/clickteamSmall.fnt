@@ -1,0 +1,18 @@
+info aa=1 size=32 smooth=1 stretchH=100 bold=0 padding=0,0,0,0 spacing=1,1 charset="" italic=0 unicode=1 face="Arial" outline=0
+common lineHeight=16 base=13 scaleW=248 scaleH=20 pages=1 packed=0 alphaChnl=1 redChnl=0 greenChnl=0 blueChnl=0
+page id=0 file="clickteamSmall-hd.png"
+chars count=14
+char id=48 x=2 y=0 width=15 height=20 xoffset=0 yoffset=-2 xadvance=15 page=0 chnl=15
+char id=49 x=20 y=0 width=15 height=20 xoffset=0 yoffset=-2 xadvance=15 page=0 chnl=15
+char id=50 x=38 y=0 width=15 height=20 xoffset=0 yoffset=-2 xadvance=15 page=0 chnl=15
+char id=51 x=55 y=0 width=15 height=20 xoffset=0 yoffset=-2 xadvance=15 page=0 chnl=15
+char id=52 x=72 y=0 width=15 height=20 xoffset=0 yoffset=-2 xadvance=15 page=0 chnl=15
+char id=53 x=90 y=0 width=15 height=20 xoffset=0 yoffset=-2 xadvance=15 page=0 chnl=15
+char id=54 x=108 y=0 width=15 height=20 xoffset=0 yoffset=-2 xadvance=15 page=0 chnl=15
+char id=55 x=125 y=0 width=15 height=20 xoffset=0 yoffset=-2 xadvance=15 page=0 chnl=15
+char id=56 x=142 y=0 width=15 height=20 xoffset=0 yoffset=-2 xadvance=15 page=0 chnl=15
+char id=57 x=160 y=0 width=15 height=20 xoffset=0 yoffset=-2 xadvance=15 page=0 chnl=15
+char id=45 x=178 y=0 width=15 height=20 xoffset=0 yoffset=-2 xadvance=15 page=0 chnl=15
+char id=43 x=195 y=0 width=15 height=20 xoffset=0 yoffset=-2 xadvance=15 page=0 chnl=15
+char id=46 x=212 y=0 width=15 height=20 xoffset=0 yoffset=-2 xadvance=15 page=0 chnl=15
+char id=101 x=230 y=0 width=15 height=20 xoffset=0 yoffset=-2 xadvance=15 page=0 chnl=15
