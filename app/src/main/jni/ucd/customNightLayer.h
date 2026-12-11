@@ -1,6 +1,6 @@
 #pragma once
 #include <include.h>
-struct MenuSideBar { bool UsingcharInfo = false; int OverallPoints = 0; };
+struct MenuSideBar { bool UsingcharInfo = true; int OverallPoints = 0; };
 class customNightLayer : public CCLayer {
 public:
     bool clicking = false, release = false;
@@ -8,7 +8,8 @@ public:
     MenuSideBar* _MenuSideBar = nullptr;
     void *_creditsLayer = nullptr, *_settingsLayer = nullptr, *_officeLayer = nullptr, *_PowerUpsLayer = nullptr, *_challenges = nullptr;
     class AnimatronicCellContainer* cells = nullptr;
-    CCLabelTTF *points = nullptr, *infoLabel = nullptr;
+    CCNode* bar = nullptr; CCLabelBMFont* points = nullptr; CCLabelTTF* toast = nullptr; float toastTime = 0;
+    CCSprite* items[11] = {};
     bool init() override;
     void update(float dt) override;
     bool ccTouchBegan(CCTouch* t, CCEvent*) override;
