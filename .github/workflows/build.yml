@@ -11,6 +11,7 @@ jobs:
       - run: find cocos \( -iname "*jpeg*" -o -path "*third_party*" -name "*.mk" \) | head -40; ls cocos/cocos2dx/platform/third_party cocos/cocos2dx/platform/third_party/android || true
       - run: find cocos -name "*.jar" -path "*gradle/wrapper*" -delete
       - run: find cocos -name "*.jar" -path "*gradle/wrapper*" -delete
+      - run: sed -i "/cocos_libxml2_static/d" cocos/cocos2dx/Android.mk
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
