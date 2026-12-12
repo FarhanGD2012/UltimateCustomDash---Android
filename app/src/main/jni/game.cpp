@@ -14,7 +14,9 @@ public:
     bool closed[2] = {false, false}, fan = true, over = false, powerOut = false;
     int panDir = 0, fanId = 0;
     bool quitting = false;
-    CCRect rects[4];
+    CCRect rects[10];
+    CCLayerColor* lamp[6];
+    int dev = 5;   // 0 generator, 1 silent vent, 2 heater, 3 AC, 4 music box, 5 OFF
     CCLabelTTF* mk(const char* t, float x, float y, float s) {
         CCLabelTTF* l = CCLabelTTF::create(t, "sans-serif", s);
         l->setPosition(ccp(x, y)); addChild(l, 20); return l;
@@ -51,8 +53,9 @@ public:
         noiseBar = CCLayerColor::create(ccc4(240, 240, 200, 255), 10, 6); noiseBar->setPosition(ccp(8, 8)); addChild(noiseBar, 20);
         rect(W - 108, H - 44, 50, 38, dark, white, "\u25C0", 22, 3);
         clock = mk("12 am", W - 30, H - 16, 16); timer = mk("0:00.0", W - 30, H - 34, 10);
-        const char* dev[] = {"Power\nGenerator", "Silent\nVentilation", "Heater", "Power A/C", "Global\nMusic Box", "OFF"};
-        for (int i = 0; i < 6; i++) { rect(W - 108, H - 50 - 31 * (i + 1), 104, 29, dark, teal, dev[i], 9); rect(W - 104, H - 50 - 31 * (i + 1) + 9, 10, 10, i == 5 ? teal : ccc4(50, 50, 55, 255), ccc4(50, 50, 55, 255), "", 1); }
+        const char* names[] = {"Power\nGenerator", "Silent\nVentilation", "Heater", "Power A/C", "Global\nMusic Box", "OFF"};
+        for (int i = 0; i < 6; i++) { rect(W - 108, H - 50 - 31 * (i + 1), 104, 29, dark, teal, names[i], 9, 4 + i);
+            lamp[i] = CCLayerColor::create(ccc4(90, 220, 200, 255), 8, 8); lamp[i]->setPosition(ccp(W - 103, H - 50 - 31 * (i + 1) + 10)); lamp[i]->setVisible(i == 5); addChild(lamp[i], 21); }
         rect(110, 4, 130, 26, dark, ccc4(150, 100, 100, 255), "", 1);  rect(W - 240, 4, 130, 26, dark, ccc4(150, 100, 100, 255), "", 1);
         rect(W / 2 - 32, 4, 64, 26, ccc4(120, 105, 20, 255), white, "", 1);
         mk("60\u00B0", W - 24, 18, 14)->setOpacity(120);
@@ -63,6 +66,12 @@ public:
     }
     void registerWithTouchDispatcher() override { CCDirector::sharedDirector()->getTouchDispatcher()->addTargetedDelegate(this, 0, true); }
     void toggleDoor(int s) { if (powerOut) return; closed[s] = !closed[s]; SimpleAudioEngine::sharedEngine()->playEffect(UCD "doorFX.mp3"); }
+    void setDevice(int d) {   // aturan dari setSpacialMode di mod
+        if (powerOut) return;
+        dev = (d == dev) ? 5 : d;
+        for (int i = 0; i < 6; i++) lamp[i]->setVisible(i == dev);
+        SimpleAudioEngine::sharedEngine()->playEffect(UCD "blip.mp3");
+    }
     bool ccTouchBegan(CCTouch* t, CCEvent*) override {
         CCPoint p = t->getLocation(); CCSize win = CCDirector::sharedDirector()->getWinSize();
         if (over) return true;
@@ -72,7 +81,10 @@ public:
             fan = !fan; SimpleAudioEngine::sharedEngine()->playEffect(UCD "click2.mp3");
             if (fan) fanId = SimpleAudioEngine::sharedEngine()->playEffect(UCD "fan.mp3", true); else SimpleAudioEngine::sharedEngine()->stopEffect(fanId);
         } else if (rects[3].containsPoint(p)) quitHold = 0.001f;
-        else panDir = p.x < win.width * 0.25f ? 1 : p.x > win.width * 0.75f ? -1 : 0;
+        else {
+            for (int i = 0; i < 6; i++) if (rects[4 + i].containsPoint(p)) { setDevice(i); return true; }
+            panDir = p.x < win.width * 0.25f ? 1 : p.x > win.width * 0.75f ? -1 : 0;
+        }
         return true;
     }
     void ccTouchEnded(CCTouch*, CCEvent*) override { panDir = 0; quitHold = 0; }
@@ -94,11 +106,14 @@ public:
         clock->setString(CCString::createWithFormat("%d am", min == 0 ? 12 : min)->getCString());
         timer->setString(CCString::createWithFormat("%d:%04.1f", min, night - min * 60)->getCString());
         if (night >= 360) { over = true; endTime = 4; info->setString("6 AM  -  You survived!"); SimpleAudioEngine::sharedEngine()->stopAllEffects(); SimpleAudioEngine::sharedEngine()->playEffect(UCD "winnight.mp3"); return; }
-        int usage = (fan ? 1 : 0) + closed[0] + closed[1], noise = fan ? 1 : 0;
+        int usage = (fan ? 1 : 0) + closed[0] + closed[1] + (dev >= 1 && dev <= 4 ? 1 : 0);
+        int noise = (fan ? 1 : 0) + (dev == 0 ? 2 : dev == 2 || dev == 3 ? 1 : 0);
         if (opt("unlimitedPower")) power = 100;
+        if (dev == 0 && !powerOut && power > 0) power = MIN(100.f, power + dt * 0.75f / 7.5f);
         if (power > 0) power -= dt * (usage + 1) / 7.5f;   // rumus asli
         else if (!powerOut) {
             powerOut = true; closed[0] = closed[1] = fan = false; outTime = 10;
+            dev = 5; for (int i = 0; i < 6; i++) lamp[i]->setVisible(i == 5);
             SimpleAudioEngine::sharedEngine()->stopAllEffects(); SimpleAudioEngine::sharedEngine()->playEffect(UCD "powerdown.mp3");
             office->setVisible(false); down->setVisible(true);
         }
@@ -116,4 +131,3 @@ public:
 void startNight(customNightLayer*) {
     CCScene* s = CCScene::create(); s->addChild(GameLayer::create());
     CCDirector::sharedDirector()->replaceScene(s);
-}
