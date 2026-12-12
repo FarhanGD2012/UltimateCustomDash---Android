@@ -131,3 +131,4 @@ public:
 void startNight(customNightLayer*) {
     CCScene* s = CCScene::create(); s->addChild(GameLayer::create());
     CCDirector::sharedDirector()->replaceScene(s);
+}
