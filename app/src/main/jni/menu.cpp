@@ -58,7 +58,8 @@ bool customNightLayer::init() {
     cells = AnimatronicCellContainer::create(std::vector<AnimatronicCell*>{
 #include "cells.inc"
     }, 50, 10, 2);
-    float sx = MIN(1.45f, (px - 6) / 400.f), sy = 1.2f;   // 5 baris pas di tinggi layar
+    float sx = MIN(1.45f, (px - 6) / 400.f), sy = 1.2f;
+    gsx = sx; gsy = sy;   // 5 baris pas di tinggi layar
     cells->setPosition(ccp((px - 400 * sx) / 2 + 20 * sx, 160 + 104 * sy));
     cells->setScaleX(sx);
     cells->setScaleY(sy);
@@ -88,6 +89,12 @@ bool customNightLayer::init() {
     scheduleUpdate();
     return true;
 }
+static void frame(CCNode* n, float x, float y, float w, float h, ccColor4B c, float t = 2) {
+    float r[4][4] = {{x, y, w, t}, {x, y + h - t, w, t}, {x, y, t, h}, {x + w - t, y, t, h}};
+    for (auto& q : r) { CCLayerColor* l = CCLayerColor::create(c, q[2], q[3]); l->setPosition(ccp(q[0], q[1])); n->addChild(l, 5); }
+}
+static int ctrlSize() { return CCUserDefault::sharedUserDefault()->getIntegerForKey("ctrlSize", 1); }
+static CCLabelTTF* leftLabel(CCNode* p, const char* t, float x, float y, float s) { CCLabelTTF* l = label(p, t, x, y, s); l->setAnchorPoint(ccp(0, 0.5f)); return l; }
 void customNightLayer::openPage(int page) {
     if (overlay) overlay->removeFromParent();
     overlay = nullptr;
@@ -97,80 +104,80 @@ void customNightLayer::openPage(int page) {
     if (!page) return;
     CCSize win = CCDirector::sharedDirector()->getWinSize();
     float mid = win.width / 2;
-    overlay = CCLayerColor::create(ccc4(0, 0, 0, 248), win.width, win.height);
+    overlay = CCLayerColor::create(ccc4(0, 0, 0, 215), win.width, win.height);
     addChild(overlay, 100);
     _settingsLayer = overlay;
     if (page == 1) {            // OPTIONS
-        for (int i = 0; i < 2; i++) {
-            float x = mid - 200 + i * 220;
-            label(overlay, NAMES[i], x + 90, 232, 18);
-            button(overlay, overBtns, 10 + i, x, 175, 180, 42, GRAY, option(i) ? "ON" : "OFF", 18);
-        }
-        button(overlay, overBtns, 8, win.width - 130, 102, 120, 36, BLUE, "CONTROLS", 15);
-        button(overlay, overBtns, 20, win.width - 130, 64, 120, 36, BLUE, "CHEATS", 15);
+        const char* sizes[] = {"100%", "130%", "160%"};
+        label(overlay, "Sound", 120, 282, 15);            button(overlay, overBtns, 10, 40, 238, 160, 34, GRAY, option(0) ? "ON" : "OFF", 15);
+        label(overlay, "Moving Background", 120, 218, 15); button(overlay, overBtns, 11, 40, 174, 160, 34, GRAY, option(1) ? "ON" : "OFF", 15);
+        label(overlay, "Controller Size", 120, 154, 15);   button(overlay, overBtns, 21, 40, 110, 160, 34, GRAY, sizes[ctrlSize()], 15);
+        label(overlay, "UCD Port v0.2", 60, 14, 11);
+        button(overlay, overBtns, 8, win.width - 130, 90, 120, 34, BLUE, "CONTROLS", 15);
+        button(overlay, overBtns, 20, win.width - 130, 49, 120, 34, BLUE, "CHEATS", 15);
     } else if (page == 3) {     // CHEATS
-        label(overlay, "CHEATS", mid, 285, 22);
-        label(overlay, "Unlimited Power: never run out of electricity.\nFast Nights: time passes 2x faster.\nUnlimited Coins: never run out of coins.", mid, 225, 15);
-        for (int i = 2; i < 5; i++) {
-            float x = mid - 235 + (i - 2) * 165;
-            label(overlay, NAMES[i], x + 70, 150, 15);
-            button(overlay, overBtns, 10 + i, x, 96, 140, 38, GRAY, option(i) ? "ON" : "OFF", 17);
+        leftLabel(overlay, "Cheats", 40, 292, 22);
+        leftLabel(overlay, "- Unlimited power: never run out of electricity.\n- Fast nights: time elapses 2x faster.\n- Unlimited coins: never run out of coins.\nUsable simultaneously or separately.", 40, 228, 13);
+        const char* nm[] = {"Unlimited\nPower", "Fast\nNights", "Unlimited\nCoins"};
+        for (int i = 0; i < 3; i++) {
+            label(overlay, nm[i], 90 + i * 150, 120, 14);
+            button(overlay, overBtns, 12 + i, 30 + i * 150, 50, 120, 34, GRAY, option(2 + i) ? "ON" : "OFF", 15);
         }
-        label(overlay, "Saved now, takes effect once gameplay is added.", mid, 60, 11);
     } else {                    // CONTROLS
+        float cx = mid, cy = 168, w = 300, h = 130;
         CCSprite* office = CCSprite::create("office.png");
-        office->setScaleX(440 / office->getContentSize().width);
-        office->setScaleY(220 / office->getContentSize().height);
-        office->setPosition(ccp(mid, 175));
-        office->setOpacity(110);
-        overlay->addChild(office);
-        const char* t[] = {"Pan Left (hold)", "Pan Right (hold)", "Doors", "Desk Fan", "Vents", "Mask", "Flashlight", "Monitor", "Quit (hold)", "Devices"};
-        const float pos[][2] = {{-130, 298}, {130, 298}, {-175, 220}, {-175, 175}, {-175, 130}, {-130, 78}, {0, 78}, {130, 78}, {175, 260}, {175, 175}};
-        for (int i = 0; i < 10; i++) label(overlay, t[i], mid + pos[i][0], pos[i][1], 15);
-        label(overlay, "Planned layout: gameplay is not available yet.", mid, 48, 11);
-        label(overlay, "Tap a character for info. Tap or hold the arrows to change AI.", mid, 22, 11);
+        office->setScaleX(w / office->getContentSize().width); office->setScaleY(h / office->getContentSize().height);
+        office->setPosition(ccp(cx, cy)); office->setOpacity(120); overlay->addChild(office);
+        frame(overlay, cx - w / 2, cy - h / 2, w, h, ccc4(230, 200, 20, 255));
+        const char* t[] = {"Pan Left (hold)", "Pan Right (hold)", "Quit (hold)", "Doors *", "Desk Fan *", "Vents *", "Devices", "Mask", "Flashlight", "Monitor"};
+        const float p[][2] = {{-70, 248}, {70, 248}, {(win.width/2-50), 218}, {-(win.width/2-50), 200}, {-(win.width/2-50), 168}, {-(win.width/2-50), 136}, {(win.width/2-50), 168}, {-90, 85}, {0, 85}, {90, 85}};
+        for (int i = 0; i < 10; i++) label(overlay, t[i], cx + p[i][0], p[i][1], 13);
+        label(overlay, "* or tap directly on object (if enabled in the options)", mid, 30, 12);
     }
-    button(overlay, overBtns, 9, win.width - 130, 8, 120, 36, BLUE, "BACK", 16);
+    button(overlay, overBtns, 9, win.width - 130, 8, 120, 34, BLUE, "BACK", 16);
 }
 void customNightLayer::select(AnimatronicCell* cell) {
-    if (picked) {
-        picked->CellOutlineSelected->setVisible(false);
-        picked->CellOutline->setVisible(true);
-    }
     if (popup) popup->removeFromParent();
-    popup = nullptr;
+    popup = nullptr; aiLabel = nullptr;
     picked = cell;
     holdDir = 0;
     if (!cell) return;
-    cell->CellOutlineSelected->setVisible(true);
-    cell->CellOutline->setVisible(false);
     CCSize win = CCDirector::sharedDirector()->getWinSize();
+    float pw = 40 * gsx, ph = 52 * gsy, cw = pw - 3.5f, ch = ph - 3.5f;
     CCPoint c = cell->convertToWorldSpace(CCPointZero);
+    bool mirror = c.x - 2 * pw - cw / 2 < 2, lower = c.y - ph - ch / 2 < 2;
+    float bx = mirror ? c.x - cw / 2 : c.x - 2 * pw - cw / 2, bw = 2 * pw + cw;
+    float by = lower ? c.y - ch / 2 : c.y - ph - ch / 2, bh = ph + ch;
+    float ay = lower ? c.y + ph : c.y - ph;
     popup = CCNode::create();
     addChild(popup, 50);
-    std::string text = cell->Name + ": " + cell->Discription;
-    float w = 230, h = 165, size = text.size() > 240 ? 12.f : 15.f;
-    float x = c.x - 32 - w >= 2 ? c.x - 32 - w : c.x + 32;   // info di kiri, panah di kanan
-    float y = MAX(3.f, MIN(c.y + 31 - h, 317 - h));
-    boxRect = CCRectMake(x, y, w, h);
-    CCLayerColor* edge = CCLayerColor::create(ccc4(235, 240, 245, 255), w, h);
-    edge->setPosition(ccp(x, y));
-    popup->addChild(edge);
-    CCLayerColor* fill = CCLayerColor::create(ccc4(8, 20, 60, 255), w - 4, h - 4);
-    fill->setPosition(ccp(x + 2, y + 2));
+    CCLayerColor* fill = CCLayerColor::create(ccc4(8, 20, 60, 255), bw, bh);
+    fill->setPosition(ccp(bx, by));
     popup->addChild(fill);
-    CCLabelTTF* info = CCLabelTTF::create(text.c_str(), "sans-serif", size, CCSizeMake(w - 14, h - 12), kCCTextAlignmentLeft, kCCVerticalTextAlignmentTop);
-    info->setPosition(ccp(x + w / 2, y + h / 2));
+    frame(popup, bx, by, bw, bh, ccc4(235, 240, 245, 255));
+    std::string text = cell->Name + ": " + cell->Discription;
+    float tw = 2 * pw - 8, tx = mirror ? c.x + cw / 2 + 4 : bx + 4;
+    CCLabelTTF* info = CCLabelTTF::create(text.c_str(), "sans-serif", text.size() > 200 ? 9.f : 10.5f, CCSizeMake(tw, bh - 8), kCCTextAlignmentLeft, kCCVerticalTextAlignmentTop);
+    info->setPosition(ccp(tx + tw / 2, by + bh / 2));
     popup->addChild(info, 2);
-    float up = c.y > 100 ? c.y - 66 : c.y + 68;
+    CCSprite* src = cell->AnimatronicSprite;
+    CCSprite* th = CCSprite::createWithTexture(src->getTexture(), src->getTextureRect());
+    th->setPosition(c);
+    th->setScaleX(cw / th->getContentSize().width);
+    th->setScaleY(ch / th->getContentSize().height);
+    popup->addChild(th, 3);
+    frame(popup, c.x - cw / 2, c.y - ch / 2, cw, ch, ccc4(255, 255, 255, 255), 2.5f);   // kotak pilihan
+    aiLabel = label(popup, "0", c.x + cw / 2 - 10, c.y - ch / 2 + 10, 14);
+    aiLabel->setZOrder(6);
     std::vector<Btn> unused;
     CCLabelTTF *a1, *a2;
-    button(popup, unused, 0, c.x - 29, up, 58, 33, GRAY, "\u25B2", 24, &a1);
-    button(popup, unused, 0, c.x - 29, up - 34, 58, 33, GRAY, "\u25BC", 24, &a2);
-    a1->setColor(ccc3(30, 110, 255));
-    a2->setColor(ccc3(30, 110, 255));
-    upRect = CCRectMake(c.x - 29, up, 58, 33);
-    downRect = CCRectMake(c.x - 29, up - 34, 58, 33);
+    float hh = ch / 2 - 1;
+    button(popup, unused, 0, c.x - cw / 2, ay + 1, cw, hh, ccc4(120, 120, 128, 255), "\u25B2", hh * 0.8f, &a1);
+    button(popup, unused, 0, c.x - cw / 2, ay - ch / 2, cw, hh, ccc4(120, 120, 128, 255), "\u25BC", hh * 0.8f, &a2);
+    a1->setColor(ccc3(30, 110, 255)); a2->setColor(ccc3(30, 110, 255));
+    upRect = CCRectMake(c.x - cw / 2, ay + 1, cw, hh);
+    downRect = CCRectMake(c.x - cw / 2, ay - ch / 2, cw, hh);
+    boxRect = CCRectMake(bx, by, bw, bh);
 }
 void customNightLayer::change(int by) {
     if (!picked) return;
@@ -191,12 +198,14 @@ void customNightLayer::press(int id) {
     if (id == 8) openPage(2);
     if (id == 20) openPage(3);
     if (id == 9) openPage(0);
+    if (id == 21) { CCUserDefault::sharedUserDefault()->setIntegerForKey("ctrlSize", (ctrlSize() + 1) % 3); openPage(1); }
     if (id >= 10 && id < 15) {
         int i = id - 10;
         CCUserDefault::sharedUserDefault()->setBoolForKey(KEYS[i], !option(i));
         CCUserDefault::sharedUserDefault()->flush();
         SimpleAudioEngine::sharedEngine()->setEffectsVolume(option(0) ? 1.f : 0.f);
-        bg->setVisible(option(1));
+        if (i == 0 || i == 1) { bg->setVisible(option(1));
+        } else { }
         openPage(i < 2 ? 1 : 3);
     }
 }
@@ -242,5 +251,6 @@ void customNightLayer::ccTouchCancelled(CCTouch*, CCEvent*) { holdDir = 0; }
 void customNightLayer::update(float dt) {
     if (holdDir && (holdTime -= dt) <= 0) { change(holdDir); holdTime = 0.08f; }
     if (toastTime > 0 && (toastTime -= dt) <= 0) toast->setString("");
+    if (aiLabel && picked) aiLabel->setString(CCString::createWithFormat("%d", picked->AILevel)->getCString());
     points->setString(CCString::createWithFormat("%d", _MenuSideBar->OverallPoints)->getCString());
 }

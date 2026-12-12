@@ -19,10 +19,11 @@ public:
         CCLabelTTF* l = CCLabelTTF::create(t, "sans-serif", s);
         l->setPosition(ccp(x, y)); addChild(l, 20); return l;
     }
-    void box(int i, float x, float y, float w, float h, const char* t) {
-        CCLayerColor* b = CCLayerColor::create(ccc4(30, 30, 40, 200), w, h);
-        b->setPosition(ccp(x, y)); addChild(b, 19);
-        mk(t, x + w / 2, y + h / 2, 14); rects[i] = CCRectMake(x, y, w, h);
+    void rect(float x, float y, float w, float h, ccColor4B fill, ccColor4B edge, const char* t, float s, int i = -1) {
+        CCLayerColor* e = CCLayerColor::create(edge, w, h); e->setPosition(ccp(x, y)); addChild(e, 18);
+        CCLayerColor* b = CCLayerColor::create(fill, w - 2, h - 2); b->setPosition(ccp(x + 1, y + 1)); addChild(b, 19);
+        if (*t) mk(t, x + w / 2, y + h / 2, s);
+        if (i >= 0) rects[i] = CCRectMake(x, y, w, h);
     }
     bool init() override {
         if (!CCLayer::init()) return false;
@@ -36,15 +37,25 @@ public:
             doors[s][f]->setPosition(ccp(s ? 274 : -274, -3));
             doors[s][f]->setVisible(false); world->addChild(doors[s][f]);
         }
-        clock = mk("12 AM", win.width - 70, win.height - 22, 20);
-        timer = mk("0:00.0", win.width - 70, win.height - 44, 12);
-        powerLabel = CCLabelBMFont::create("100%", UCD "clickteamBig.fnt"); powerLabel->setScale(0.8f);
-        powerLabel->setAnchorPoint(ccp(0, 0.5f)); powerLabel->setPosition(ccp(8, 58)); addChild(powerLabel, 20);
-        mk("usage", 24, 34, 10); mk("noise", 24, 14, 10);
-        usageBar = CCLayerColor::create(ccc4(255, 120, 0, 255), 10, 6); usageBar->setPosition(ccp(8, 28)); addChild(usageBar, 20);
+        float cs[3] = {1.f, 1.3f, 1.6f}, k = cs[CCUserDefault::sharedUserDefault()->getIntegerForKey("ctrlSize", 1)];
+        float W = win.width, H = win.height, bw = 36 * k, bh = 30 * k;
+        ccColor4B olive = ccc4(110, 100, 25, 255), white = ccc4(235, 235, 235, 255), dark = ccc4(10, 10, 14, 230), teal = ccc4(70, 150, 140, 255);
+        rect(8, 196, bw, bh, olive, white, "L", 14, 0);  rect(8 + bw + 2, 196, bw, bh, olive, white, "R", 14, 1);
+        rect(8 + bw / 2, 196 - bh - 4, bw + 2 + bw / 2 - 0, bh, olive, white, "FAN", 13, 2);
+        rect(8, 196 - 2 * bh - 8, bw, bh, dark, white, "F", 13);  rect(8 + bw + 2, 196 - 2 * bh - 8, bw, bh, dark, white, "S", 13);
+        mk("F  99", 36, H - 22, 15)->setOpacity(150);
+        powerLabel = CCLabelBMFont::create("100%", UCD "clickteamBig.fnt"); powerLabel->setScale(0.7f);
+        powerLabel->setAnchorPoint(ccp(0, 0.5f)); powerLabel->setPosition(ccp(8, 54)); addChild(powerLabel, 20);
+        mk("usage", 20, 36, 9); mk("noise", 20, 14, 9);
+        usageBar = CCLayerColor::create(ccc4(255, 120, 0, 255), 10, 6); usageBar->setPosition(ccp(8, 30)); addChild(usageBar, 20);
         noiseBar = CCLayerColor::create(ccc4(240, 240, 200, 255), 10, 6); noiseBar->setPosition(ccp(8, 8)); addChild(noiseBar, 20);
-        box(0, 8, 190, 40, 40, "L"); box(1, 52, 190, 40, 40, "R"); box(2, 8, 146, 84, 38, "FAN");
-        box(3, win.width - 130, win.height - 52, 56, 40, "QUIT");
+        rect(W - 108, H - 44, 50, 38, dark, white, "\u25C0", 22, 3);
+        clock = mk("12 am", W - 30, H - 16, 16); timer = mk("0:00.0", W - 30, H - 34, 10);
+        const char* dev[] = {"Power\nGenerator", "Silent\nVentilation", "Heater", "Power A/C", "Global\nMusic Box", "OFF"};
+        for (int i = 0; i < 6; i++) { rect(W - 108, H - 50 - 31 * (i + 1), 104, 29, dark, teal, dev[i], 9); rect(W - 104, H - 50 - 31 * (i + 1) + 9, 10, 10, i == 5 ? teal : ccc4(50, 50, 55, 255), ccc4(50, 50, 55, 255), "", 1); }
+        rect(110, 4, 130, 26, dark, ccc4(150, 100, 100, 255), "", 1);  rect(W - 240, 4, 130, 26, dark, ccc4(150, 100, 100, 255), "", 1);
+        rect(W / 2 - 32, 4, 64, 26, ccc4(120, 105, 20, 255), white, "", 1);
+        mk("60\u00B0", W - 24, 18, 14)->setOpacity(120);
         info = mk("", win.width / 2, win.height / 2, 24); info->setZOrder(30);
         SimpleAudioEngine::sharedEngine()->playBackgroundMusic(UCD "ambiance2.mp3", true);
         fanId = SimpleAudioEngine::sharedEngine()->playEffect(UCD "fan.mp3", true);
@@ -80,7 +91,7 @@ public:
         pan = MAX(-lim, MIN(lim, pan + panDir * 120 * dt)); world->setPositionX(win.width / 2 + pan);
         night += opt("fastNights") ? dt * 2 : dt;
         int min = (int)night / 60;
-        clock->setString(CCString::createWithFormat("%d AM", min == 0 ? 12 : min)->getCString());
+        clock->setString(CCString::createWithFormat("%d am", min == 0 ? 12 : min)->getCString());
         timer->setString(CCString::createWithFormat("%d:%04.1f", min, night - min * 60)->getCString());
         if (night >= 360) { over = true; endTime = 4; info->setString("6 AM  -  You survived!"); SimpleAudioEngine::sharedEngine()->stopAllEffects(); SimpleAudioEngine::sharedEngine()->playEffect(UCD "winnight.mp3"); return; }
         int usage = (fan ? 1 : 0) + closed[0] + closed[1], noise = fan ? 1 : 0;

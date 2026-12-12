@@ -14,7 +14,8 @@ public:
     CCLabelTTF *setLabel = nullptr, *addLabel = nullptr, *toast = nullptr;
     std::vector<Btn> mainBtns, overBtns;
     int setIndex = 0, addIndex = 0;
-    float toastTime = 0, holdTime = 0;
+    float toastTime = 0, holdTime = 0, gsx = 1, gsy = 1;
+    CCLabelTTF* aiLabel = nullptr;
     int holdDir = 0;
     class AnimatronicCell* picked = nullptr;
     CCNode* popup = nullptr;
